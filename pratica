@@ -1,0 +1,40 @@
+# Orquestração de Processamento de Pedidos com AWS Step Functions
+
+Este repositório foi desenvolvido como entrega para o desafio de projeto da **Digital Innovation One (DIO)** focado em consolidação de workflows automatizados utilizando o **AWS Step Functions**.
+
+O objetivo do projeto é demonstrar, de forma prática, como orquestrar múltiplos serviços serverless da AWS para criar um fluxo de trabalho robusto, resiliente e escalável de processamento de e-commerce.
+
+---
+
+## 🛠️ Arquitetura do Workflow
+
+O fluxo simula o processamento de compras de uma loja virtual, realizando as seguintes etapas:
+
+1. **Verificação de Pagamento:** Uma função Lambda analisa o status da transação.
+2. **Decisão Inteligente (Choice State):** Se o pagamento for aprovado, o fluxo segue para o processamento. Se for rejeitado, o fluxo é desviado para uma notificação de falha.
+3. **Execução Paralela (Parallel State):** 
+   * Atualiza o inventário do estoque (via Lambda).
+   * Envia uma mensagem de confirmação de compra para o cliente (via Amazon SNS).
+4. **Finalização:** Conclui o pedido com sucesso após as tarefas paralelas.
+
+*(Dica: Insira aqui uma captura de tela do gráfico gerado pelo Workflow Studio no console da AWS)*
+
+---
+
+## 📂 Estrutura do Repositório
+
+- `workflows/`: Contém a definição do fluxo em Amazon States Language (JSON).
+- `lambdas/`: Códigos de simulação em Python para as funções AWS Lambda utilizadas no fluxo.
+
+---
+
+## 🧠 Aprendizados e Insights Obtidos
+
+Durante o desenvolvimento deste laboratório prático, consolidei os seguintes conceitos:
+
+* **Gerenciamento de Estado Simplificado:** Antes do Step Functions, a lógica de coordenação entre microsserviços exigia código complexo para lidar com retentativas, estados e timeouts. Com o Step Functions, toda essa lógica é centralizada visualmente de forma declarativa (ASL).
+* **Workflows Express vs. Standard:**
+  * **Standard:** Ideal para fluxos de longa duração e que exigem auditoria visual passo a passo detalhada e histórico de execução por até um ano.
+  * **Express:** Perfeito para cenários de alta vazão e curta duração (menos de 5 minutos), reduzindo significativamente o custo por execução.
+* **Tratamento de Erros Nativo:** A facilidade de implementar blocos de `Catch` e `Retry` direto na definição do fluxo garante resiliência para falhas de rede ou timeout de APIs de terceiros sem precisar escrever código de tratamento pesado dentro das funções Lambda.
+* **Desacoplamento Eficiente:** A integração com o Amazon SNS e Lambda demonstra o poder de arquiteturas orientadas a eventos de ponta a ponta, mantendo a aplicação 100% serverless e escalável de forma independente.
